@@ -1,0 +1,268 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[top=0.8in,bottom=0.8in,left=0.7in,right=0.7in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[super,comma,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!55!black,
+    urlcolor=teal,
+    pdftitle={Coverage-Oriented Patrol Routing for Rhino Anti-Poaching in Etosha National Park},
+    pdfauthor={Tanay Mangal, Ronit Sharma, Ishan Kasam, Neil Gupta},
+}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{2pt}
+\newcommand{\kmh}{\mathrm{km}/\mathrm{h}}
+\renewcommand{\refname}{References}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{flushleft}
+{\small\bfseries Article Type: Original Research}\\[10pt]
+{\LARGE\bfseries Coverage-Oriented Patrol Routing for Rhino Anti-Poaching in Etosha National Park: A Team-Orienteering Model on a Real Road Network}\\[12pt]
+{\bfseries Authors:}\\
+Tanay Mangal\textsuperscript{1}\textsuperscript{*}, Ronit Sharma\textsuperscript{2}, Ishan Kasam\textsuperscript{1}, and Neil Gupta\textsuperscript{1}\\[6pt]
+{\bfseries ORCID iDs:}\\
+Tanay Mangal: \url{https://orcid.org/0009-0000-5542-0668}\\
+Ronit Sharma: \url{https://orcid.org/0009-0008-8861-4256}\\
+Ishan Kasam: \url{https://orcid.org/0009-0000-3436-5049}\\
+Neil Gupta: \url{https://orcid.org/0009-0009-1386-2199}\\[6pt]
+{\bfseries Affiliations:}\\
+\textsuperscript{1} Massachusetts Academy of Mathematics and Science at WPI, Worcester, MA, USA\\
+\textsuperscript{2} Shrewsbury High School, Shrewsbury, MA, USA\\[6pt]
+\textsuperscript{*} Corresponding author: Tanay Mangal, \href{mailto:tanay@techawarenessma.com}{tanay@techawarenessma.com}
+\end{flushleft}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{10pt}
+
+\section*{Abstract}
+\noindent\textbf{Background:} Rhino poaching in Namibia intensified through the mid-2020s, and Etosha National Park absorbed a large share of the losses. Once deterrents such as dehorning and arrests are in place, the remaining operational lever is patrol efficiency: given limited vehicles, fuel, and ranger-hours, where should patrols drive?
+\textbf{Methods:} Patrol planning was formulated as a multi-depot team orienteering problem routed on the real OpenStreetMap road network. Each cell of a $5~\mathrm{km}$ grid carried a reward equal to a modelled poaching-risk score times a resource-based habitat-integrity index, both taken from an antecedent spatial model of the park (Model-1). Patrols were time-budgeted loops from ranger camps, solved heuristically with Google OR-Tools guided local search, benchmarked against four baselines, and tested for sensitivity to the candidate set, budget, and risk-map error. The travel-time model was checked against Model-1's own travel-time field.
+\textbf{Results:} Five eight-hour patrols traversed cells covering $26\%$ of the mapped risk-reward and $70$--$80\%$ of the highest-priority cells, exceeding greedy, risk-only, habitat-only, and random baselines and remaining essentially unchanged under $15\%$ risk-map noise. A marginal-value test found that a second patrol adds most at the western Okaukuejo and Dolomite stations.
+\textbf{Conclusion:} The routes concentrate patrol time where risk and habitat coincide and tolerate modest input error. This is a modelling prototype: the risk and habitat fields are modelled, the travel model is checked only against another model, and the heuristic solution carries no optimality guarantee. Validation against observed ranger movement, operational constraints, and randomisation are required before deployment.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} anti-poaching; conservation optimization; vehicle routing with profits; mixed-integer programming; guided local search; wildlife protection; geographic information systems
+\vspace{1.2em}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction}
+Illegal poaching drives species loss and degrades protected ecosystems, and rhinoceros populations are among the most heavily targeted; the black rhino (\emph{Diceros bicornis}) is listed as Critically Endangered,\cite{iucn2020blackrhino} and the high illicit value of rhino horn sustains demand for poaching.\cite{biggs2013legal} Namibia experienced escalating rhino poaching through the mid-2020s, and Etosha National Park, one of the country's largest reserves, absorbed a disproportionate share of the losses.\cite{meft2024} Interventions such as dehorning, which sharply reduces poaching pressure,\cite{kuiper2025dehorning} and sustained anti-poaching patrols, whose effectiveness is well documented,\cite{hilborn2006enforcement} reduce losses, but once those interventions are in place the remaining operational lever is patrol efficiency. Rangers operate with a fixed number of vehicles, a limited fuel allowance, and a bounded working day, so the practical decision each day is where a patrol should drive.
+
+A large body of work frames anti-poaching patrol planning as an adversarial optimisation problem in which a defender commits to a patrol strategy that an attacker then best-responds to.\cite{tambe2011security,conitzer2006computing} The Protection Assistant for Wildlife Security (PAWS) and its predecessors model the poacher as a strategic adversary in a Stackelberg security game and compute patrols that are hard to predict,\cite{fang2016paws,yang2014adaptive} and the green security games literature extends this to attackers with limited surveillance and to behaviour learned from real poaching records.\cite{fang2015green,kar2017cloudy} These systems have been deployed through conservation platforms\cite{smart2024} and are informed by ranger-collected data on the spatial patterns of illegal activity.\cite{critchlow2015spatiotemporal} Less attention has been paid to the complementary question of how to route a fixed set of patrols on the actual road network so as to maximise the risk they cover, treating the risk surface as given. This paper addresses that question for Etosha.
+
+The central modelling decision is a deliberate inversion of conventional route planning. Ordinary routing minimises travel effort or steers around hazard; the model developed here instead maximises the hazard that patrols cover. Each cell of a discretised map carries a reward equal to the poaching risk it represents multiplied by a resource-based proxy for whether a rhino is likely to be present, and the patrols are chosen to collect as much of this reward as possible within a time budget. This is the structure of the team orienteering problem (TOP), in which a fixed number of tours gathers the largest possible prize subject to a per-tour length limit.\cite{chao1996team} The objective of this study is to build, exercise, and stress-test such a model on real Etosha geography, to benchmark it against simpler strategies, and to state honestly what would be required before it could inform real patrols.
+
+\section{Methods}
+
+\subsection{Study Area and Data}
+Etosha National Park covers approximately $22{,}270~\mathrm{km}^2$ and is dominated by the Etosha Pan, a large salt pan that is poor rhino habitat and slow to traverse. The geographic layers---roads, boundary, gates, and waterholes---are real and georeferenced; the two decision-driving fields, poaching risk and habitat integrity, are modelled (Section~\ref{sec:model1}), not measured. The analytical core was a grid of $N=805$ cells at $5~\mathrm{km}$ resolution. Each cell $i$ carried a modelled poaching-risk score $\rho_i\in[0,1]$ and a habitat-integrity index $h_i\in[0,1]$ (both defined in Section~\ref{sec:model1}), together with land cover, the normalised difference vegetation index (NDVI),\cite{tucker1979red} distances to the boundary, road, waterhole, and nearest ranger base, and a base-to-cell travel time $\tau_i^{\mathrm{ref}}$. The park boundary and the Etosha Pan were supplied as real polygons. The patrol infrastructure comprised five ranger camps (Okaukuejo, Halali, Namutoni, Dolomite, and Onkoshi), four entry gates, and fifty-five waterholes described by type and seasonality. The road network was a set of 419 real segments from OpenStreetMap,\cite{osm} classified as primary, secondary, tertiary, or unclassified. Empirically $\rho_i$ had a median of $0.33$ and a maximum of $0.79$, and $h_i$ had a median of $0.56$; the derived reward defined below had a median of $0.18$ and a maximum of $0.41$, so reward was spread thinly with a light upper tail. Figure~\ref{fig:surfaces} shows the three surfaces.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/surfaces.png}
+  \caption{Real input surfaces on the 805-cell grid, drawn at the park's true geographic aspect ratio: (a)~poaching risk $\rho$, (b)~habitat integrity $h$ used as a rhino-presence proxy, and (c)~the patrol reward $r=\rho\,h$. Black outline: park boundary; grey: Etosha Pan; cyan discs: waterholes; yellow squares: gates.}
+  \label{fig:surfaces}
+\end{figure}
+
+\subsection{The Model-1 Grid}\label{sec:model1}
+The two decision-driving fields, poaching risk $\rho$ and habitat integrity $h$, are not produced by this study. They are outputs of an antecedent, multi-module spatial model of Etosha (referred to here as \emph{Model-1}) that discretises the park into the 805 cells of a $5~\mathrm{km}$ grid and is built from ESA WorldCover land cover, MODIS NDVI, CHIRPS rainfall, NASA FIRMS active-fire data, GBIF species occurrences, OpenStreetMap,\cite{osm} and the World Database on Protected Areas. This paper treats Model-1's per-cell fields as fixed inputs and contributes the routing model built on top of them.
+
+The poaching-risk score is a bounded human-threat proxy that is highest where illegal entry and ambush are easiest,
+\begin{equation}
+\begin{aligned}
+\rho_i = {}& 0.35\,e^{-d^{\mathrm{gate}}_i/20} + 0.25\,e^{-d^{\mathrm{edge}}_i/25}\\
+&{}+ 0.20\,e^{-d^{\mathrm{WH}}_i/8} + 0.20\,\mathrm{RoadDens}_i,
+\end{aligned}
+\label{eq:rho}
+\end{equation}
+where $d^{\mathrm{gate}}_i$, $d^{\mathrm{edge}}_i$, and $d^{\mathrm{WH}}_i$ are the distances in kilometres from cell $i$ to the nearest gate, park boundary, and waterhole, and $\mathrm{RoadDens}_i$ is normalised road density. The habitat-integrity index is $h_i = 1 - D^{\mathrm{hab}}_i$, where $D^{\mathrm{hab}}_i\in[0,1]$ is Model-1's chronic habitat-disturbance score. $D^{\mathrm{hab}}$ aggregates resource sub-indices, including forage adequacy ($0.5\,\mathrm{NDVI} + 0.3\,\mathrm{grassland} + 0.2(1-\mathrm{pan})$), cover ($0.5\,\mathrm{woodland} + 0.3\,\mathrm{shrub} + 0.2(1-\mathrm{bare})$), and water reliability, each normalised to $[0,1]$; the full derivation is documented in Model-1 and reproduced in the supplement. Because $\rho$ and $h$ are modelled quantities rather than field measurements, they are treated throughout as informed priors, and the sensitivity and robustness analyses probe how the routing results depend on them.
+
+\subsection{Reward Model}
+The reward assigned to a cell must be large only where a patrol both deters a likely threat and protects a likely animal. The patrol reward was therefore defined as the product of the poaching-risk score and a rhino-presence proxy,
+\begin{equation}
+  r_i = \rho_i\, h_i, \qquad \rho_i, h_i \in [0,1],
+  \label{eq:reward}
+\end{equation}
+where $\rho_i$ is the modelled poaching risk in cell $i$ and $h_i$ is the habitat-integrity index. Because the product is high only when both factors are high, the reward concentrates on cells that combine threat with good habitat. The index $h_i$ is a resource-based proxy for habitat quality, not a measurement of rhino presence. Habitat-suitability studies for black rhino, such as the assessment of the Ngorongoro Conservation Area by Borges et al.,\cite{borges2024rhino} show that remote-sensing proxies capture broad suitability but must be validated against field observations of shelter and breeding sites; that study concerns Tanzania and cannot validate an Etosha model directly, so $h_i$ should be read as an informed prior rather than ground truth. Two coverage notions were used throughout. A cell is a \emph{selected stop} if the solver routes a patrol to it as a visit, and a cell is \emph{traversed} if a patrol passes through it between stops. Because a patrol provides deterrent presence wherever it drives, the traversed set is the more faithful measure of coverage, and results are reported for both.
+
+\subsection{Movement Graph and Travel-Time Cost}
+Patrol effort was measured in time rather than distance, because a working-day limit is the operational constraint a warden faces. Routing was performed on a graph built from the real road network. Every vertex of every OpenStreetMap road segment became a node, and shared vertices acted as junctions, so a route follows real road geometry. A road edge between consecutive vertices was weighted by its length divided by a class-dependent speed, with $70$, $60$, $45$, and $35~\kmh$ for primary, secondary, tertiary, and unclassified roads; these class-dependent values follow the road-class and land-cover speed assumptions used in global accessibility mapping\cite{weiss2018travel} and are consistent with the posted limit on Etosha's main roads. Two kinds of off-road links were then added so that patrols were not confined to roads. Each cell centroid was joined to its nearest road vertex, and adjacent cell centroids within $7.6~\mathrm{km}$ were joined to each other; both used an off-road speed
+\begin{equation}
+  s^{\text{off}}_i =
+  \begin{cases}
+    15~\kmh, & \text{salt-pan cell},\\
+    32~\kmh, & \text{other terrain},
+  \end{cases}
+  \label{eq:speed}
+\end{equation}
+so that crossing the pan is expensive and cross-country travel elsewhere is possible but slower than driving a road. Because Etosha's road data include tracks that cross the pan, the same $15~\kmh$ pan speed is also applied to road edges whose endpoints fall inside the mapped pan polygon, so a patrol gains no speed advantage from a nominal road across the pan. The travel time between two cells $a$ and $b$ was the shortest-path time
+\begin{equation}
+  T(a,b) = \min_{P \in \mathcal{P}_{ab}} \sum_{(i,j)\in P} \frac{d_{ij}}{v_{ij}},
+  \label{eq:tt}
+\end{equation}
+where $d_{ij}$ is the great-circle length of edge $(i,j)$, $v_{ij}$ is its speed, and $\mathcal{P}_{ab}$ is the set of paths from $a$ to $b$; it was computed with Dijkstra's algorithm\cite{dijkstra1959note} over the combined road-and-off-road graph, which for this study had about $23{,}900$ nodes. These shortest-path times formed the arc costs of the routing problem, so a patrol prefers roads and skirts the pan without any additional rule.
+
+\subsection{Team Orienteering Formulation}
+Let $M$ be the set of patrols, one per active ranger station, with patrol $m\in M$ based at depot cell $b_m$, and let $C$ be the set of candidate reward cells. A binary variable $x^m_{ij}$ equals one when patrol $m$ traverses arc $(i,j)$, a binary variable $y^m_i$ equals one when patrol $m$ visits cell $i$, and continuous variables $u^m_i$ carry visit order. The model is
+\begin{align}
+  \max\ & \textstyle\sum_{m}\sum_{i\in C} r_i\, y^m_i \nonumber\\
+  & \textstyle\quad -\ \lambda \sum_{m}\sum_{(i,j)} T(i,j)\, x^m_{ij} \label{eq:obj}\\
+  \text{s.t.}\ & \textstyle\sum_{m} y^m_i \le 1, \ \forall i\in C, \label{eq:once}\\
+  & \textstyle\sum_{j} x^m_{b_m j} = \sum_{j} x^m_{j b_m} = 1, \ \forall m, \label{eq:depot}\\
+  & \textstyle\sum_{j} x^m_{ji} = \sum_{j} x^m_{ij} = y^m_i, \ \forall m, i, \label{eq:flow}\\
+  & \textstyle\sum_{(i,j)} T(i,j)\, x^m_{ij} \le T_{\max}, \ \forall m, \label{eq:budget}\\
+  & \textstyle u^m_i - u^m_j + |C|\,x^m_{ij} \le |C|-1, \ \forall m, i, j, \label{eq:mtz}
+\end{align}
+with $x^m_{ij}, y^m_i \in \{0,1\}$ and $u^m_i\in\mathbb{R}$. The objective in Eq.~\eqref{eq:obj} is an explicit weighted objective, not a pure budget-constrained maximisation. The first term is the collected reward and the second is a small penalty on travel time with weight $\lambda$. In the implementation, reward was scaled by $R=10^{6}$ and travel time was expressed in seconds, so the effective weight is $\lambda = 1/R = 10^{-6}$ reward-units per second, equivalently $3.6\times10^{-3}$ reward-units per hour. Because $\lambda\,T_{\max}=2.9\times10^{-2}$ reward-units is below the smallest candidate reward ($0.05$), travel can never make it worthwhile to drop a positive-reward cell; it only shortens routes among options that collect the same reward. Constraint~\eqref{eq:once} lets each cell count for at most one patrol; Eq.~\eqref{eq:depot} forces each patrol to leave and return to its base; Eq.~\eqref{eq:flow} couples the arc and visit variables; Eq.~\eqref{eq:budget} enforces the per-patrol time budget; and Eq.~\eqref{eq:mtz} is the Miller--Tucker--Zemlin subtour-elimination condition,\cite{miller1960integer} which keeps each patrol a single connected loop.
+
+\subsection{Solution Method and Experiments}
+The TOP contains the single-vehicle orienteering problem\cite{golden1987orienteering} as a special case and is NP-hard,\cite{chao1996team,gunawan2016orienteering} so exact solution is impractical for a candidate set of order $10^2$ cells with five vehicles under interactive time limits; solution approaches are reviewed in dedicated surveys.\cite{vansteenwegen2011orienteering} Common metaheuristics for the problem include tabu search,\cite{tang2005tabu} ant colony optimisation,\cite{ke2008ants} and other neighbourhood- and population-based methods.\cite{archetti2007metaheuristics} The formulation also belongs to the broader family of routing problems with profits, alongside the prize-collecting travelling salesman problem\cite{balas1989prize} and travelling salesman problems with profits.\cite{feillet2005traveling} The model was solved with the Google OR-Tools routing engine\cite{ortools} (version 9.15.6755), a general constraint-based vehicle-routing solver,\cite{toth2014vehicle} using the guided-local-search metaheuristic under a fixed per-solve time limit. Optional visits were represented as disjunctions in which skipping a candidate incurs a penalty equal to its reward, which realises the reward term of Eq.~\eqref{eq:obj}; the arc cost realises the small travel term; and the budget of Eq.~\eqref{eq:budget} was imposed on a routing dimension. All-pairs shortest-path times among candidate and depot cells were computed once with a multi-source Dijkstra routine. After the solver returned, each pair of consecutive stops was expanded into its full shortest path so that the drawn route follows the road graph and the traversed cells can be scored.
+
+Unless noted, the reported study used five depots, a candidate set of the $n=130$ highest-reward cells, and a budget of $T_{\max}=8~\mathrm{h}$ (a working day). Four baselines were evaluated under the same five patrols and budget, all scored by traversed reward against the true reward of Eq.~\eqref{eq:reward}. A \emph{risk-only} and a \emph{habitat-only} run used the same solver but selected candidates and set disjunction penalties from $\rho_i$ or $h_i$ alone. A \emph{greedy nearest-hotspot} heuristic defined the hot set as candidate cells with reward at or above the median and, from each base, repeatedly appended the time-nearest unvisited hot cell whose insertion kept the loop within budget. A \emph{random feasible loops} baseline built loops by sampling random candidates and accepting a candidate when the loop stayed within budget, averaged over 25 random seeds. The marginal value of capacity was measured by adding one more eight-hour patrol at a single base at a time and recording the extra traversed reward. Sensitivity was assessed by varying the candidate cutoff ($n\in\{80,130,200\}$) and the time budget ($T_{\max}\in\{4,6,8,10,12\}~\mathrm{h}$), and robustness to risk-map error by adding independent Gaussian noise with a standard deviation of $15\%$ to the reward and re-solving eight times.
+
+\subsection{Travel-Time Comparison}
+The off-road speed in Eq.~\eqref{eq:speed} is the main free parameter of the cost model. It was set so that the graph's base-to-cell shortest times $\min_m T(b_m, i)$ resemble Model-1's own travel-time field $\tau_i^{\mathrm{ref}}$ across all $805$ cells. Because $\tau_i^{\mathrm{ref}}$ is derived from the same road data, this is an internal consistency check rather than an independent calibration; the residual is reported in Section~\ref{sec:ttcomp}.
+
+\section{Results}
+
+\subsection{Main Plan}
+With five patrols, a top-$130$ candidate set, and an eight-hour budget, the plan traversed cells worth $38.7$ of the $149.8$ reward available, or $26\%$, while the reward at selected stops alone was $26.1$ ($17\%$); the difference is the deterrent value of the ground a patrol covers between stops. Coverage concentrated on the worst cells: the traversed routes covered $80\%$, $72\%$, and $70\%$ of the top $25$, $50$, and $100$ highest-reward cells. Figure~\ref{fig:routes} shows the loops on the real road network, and Table~\ref{tab:patrols} reports each patrol. The routes skirt the salt pan, except for the Onkoshi patrol, whose camp sits on the pan's northern shore so that some pan travel is unavoidable. Namutoni is the most productive station per hour; Dolomite and Onkoshi also perform well.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/routes.png}
+  \caption{Planned patrol routes on the real OpenStreetMap road network with an eight-hour budget per patrol. Coloured loops start and end at ranger bases (triangles) and follow real roads (blue), skirting the salt pan (grey). Cell colour is the reward $r=\rho h$; cyan discs are waterholes and yellow squares are gates.}
+  \label{fig:routes}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Per-patrol performance under an eight-hour budget. Stop reward counts each patrol's selected cells once; traversed cells count all cells driven through. Per-patrol traversed counts overlap between patrols, so they exceed the 165 unique cells covered; the stop rewards sum exactly to the total because no cell is selected by two patrols (Eq.~\ref{eq:once}).}
+  \label{tab:patrols}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    Ranger base & Time (h) & Stop rew. & Trav. cells \\
+    \midrule
+    Namutoni  & 4.6 & 8.3 & 28 \\
+    Dolomite  & 8.0 & 6.7 & 49 \\
+    Onkoshi   & 7.8 & 6.5 & 35 \\
+    Okaukuejo & 8.0 & 3.0 & 44 \\
+    Halali    & 6.1 & 1.6 & 28 \\
+    \midrule
+    \textbf{Total} & \textbf{34.5} & \textbf{26.1} & \textbf{165\,(unique)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Baselines}
+Table~\ref{tab:baselines} compares the team-orienteering solver against the four baselines. The solver captured the most traversed reward, although its margin over risk-only selection is small; both clearly exceed a greedy nearest-hotspot heuristic, habitat-only selection, and random feasible loops. That risk-only is competitive is expected, because poaching risk is the larger and more variable of the two reward factors here; the value of the product reward is clearest in the sizeable gap over habitat-only selection. Because the solver is a time-limited guided local search on an NP-hard problem, these are strong feasible solutions, not certified optima; the comparison establishes that it beats the baselines, not that it is optimal.
+
+\begin{table}[t]
+  \centering
+  \caption{Traversed reward captured by the team-orienteering solver and four baselines (five patrols, eight hours). Percentages are of the $149.8$ available.}
+  \label{tab:baselines}
+  \small\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lrr}
+    \toprule
+    Method & Trav. reward & Share \\
+    \midrule
+    Team orienteering (risk\,$\times$\,hab.) & 38.7 & 26\% \\
+    Risk-only selection                   & 37.7 & 25\% \\
+    Greedy nearest-hotspot                & 31.2 & 21\% \\
+    Habitat-only selection                & 27.1 & 18\% \\
+    Random feasible loops                 & 23.0 $\pm$ 2.4 & 15\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Marginal Value of an Added Patrol}
+Table~\ref{tab:marginal} adds a second eight-hour patrol at one base at a time and measures the extra traversed reward. A second patrol adds positive reward at every base, from $+3.2$ to $+5.6$, so extra capacity helps wherever it is placed. The gains are largest at the western Okaukuejo and Dolomite stations and smallest at Onkoshi, whose first patrol is already confined by the pan to the north-eastern shore. Because the range across stations is narrow, this is a soft preference for western reinforcement rather than a strong ranking.
+
+\begin{table}[t]
+  \centering
+  \caption{Extra traversed reward from adding one more eight-hour patrol at each base, relative to the five-patrol plan.}
+  \label{tab:marginal}
+  \begin{tabular}{lr}
+    \toprule
+    Base of added patrol & $\Delta$ traversed reward \\
+    \midrule
+    Okaukuejo & $+5.6$ \\
+    Dolomite  & $+5.2$ \\
+    Halali    & $+4.3$ \\
+    Namutoni  & $+4.1$ \\
+    Onkoshi   & $+3.2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Sensitivity and Robustness}
+The candidate cutoff mattered mainly below saturation: a top-$80$ set captured $30.1$ reward, top-$130$ captured $38.5$, and top-$200$ captured $40.7$, so most of the achievable reward is reached by $130$, with a few per cent more available from a larger set. The time budget produced the concave curve in Figure~\ref{fig:budget}, rising from $14\%$ of available reward at four hours to $26\%$ at eight hours and $34\%$ at ten hours, after which twelve hours ($36\%$) added little because the candidate set saturates. Robustness to error in the risk map was strong: adding independent Gaussian noise with a standard deviation of $15\%$ to the reward and re-solving eight times left the traversed reward essentially unchanged at $38.5 \pm 1.3$, so the plan is not sensitive to modest error in the risk layer.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/budget.png}
+  \caption{Traversed risk-reward captured as a function of the per-patrol time budget, with five patrols and a top-$130$ candidate set. Returns are concave and saturate near ten hours.}
+  \label{fig:budget}
+\end{figure}
+
+\subsection{Travel-Time Comparison}\label{sec:ttcomp}
+The graph and Model-1 travel-time fields agree in central tendency---medians $1.59$ versus $1.36~\mathrm{h}$, with a small positive bias ($+0.11~\mathrm{h}$)---but differ cell by cell. The mean absolute error (MAE) is $0.68~\mathrm{h}$, the root-mean-square error (RMSE) is $0.91~\mathrm{h}$, and the Pearson correlation is $0.50$, so the travel model explains about a quarter ($25\%$) of the per-cell variance; the interquartile ranges are $[0.99, 2.35]$ and $[0.81, 2.35]~\mathrm{h}$. This is a model-against-model comparison, not a validation against observed ranger movement, and the modest per-cell correlation remains a limitation of the only empirical anchor available.
+
+\section{Discussion}
+On real geography and a real road network, a team orienteering formulation concentrated patrol time on the boundary corridors where risk and habitat coincide, exceeded four sensible baselines, and was robust to modest error in the risk layer. The marginal-value test shows that a second patrol helps at every station, most in the west (Okaukuejo and Dolomite) and least at Onkoshi, though the differences between stations are small. These findings are internally consistent: stress testing reproduced every headline number and verified that all patrols respect the budget, return to base, and never double-count reward, and the per-patrol stop rewards sum exactly to the reported total.
+
+The most important methodological caveat concerns the objective. The solver maximises the reward of \emph{selected stops} (the $y_i$ variables), while success is judged mainly by \emph{traversed} reward. The two are related because the drawn route is expanded to its full path and scored cell by cell, but they are not identical, and a route can pass through a high-reward cell without the objective crediting it. In exploratory runs, treating every cell as a reward-bearing decision variable so that a visited cell equals a traversed cell aligned the solved and reported quantities and gave comparable total coverage; formalising that coverage variable and optimising it directly is the natural next step and is left for future work.
+
+Other gaps separate this prototype from an operational tool. The risk and habitat fields are model estimates and would be sharpened by live incident data and by a habitat model fitted and validated with Etosha field observations rather than borrowed from another park. The travel model is calibrated only against another model; validation against held-out ranger GPS or travel logs, reporting error, bias, and quantiles on a test split, is the necessary next step and was not possible here because such data were unavailable. The eight-hour budget is treated as driving time and omits dwell and search time at a stop, rest breaks, seasonal road closures, gate opening hours, vehicle range, and ranger safety constraints; each can be represented as an extra term in the time budget or as a side constraint. Finally, a single optimal plan is predictable, which an adversary can exploit; because the reward surface is fixed, the deterministic model can serve as the defender's action space inside a Stackelberg security game,\cite{tambe2011security,fang2016paws,fang2015green,kar2017cloudy} and sampling several high-reward loops rather than always driving the best one yields a randomised schedule that preserves expected coverage while denying prediction. Such randomisation should precede any real deployment.
+
+\section{Conclusion}
+This study formulated rhino anti-poaching patrol planning for Etosha National Park as a multi-depot team orienteering problem that routes on the real OpenStreetMap road network with explicit off-road links. The reward couples a modelled poaching-risk score to a resource-based habitat proxy, both from an antecedent model (Model-1), and the cost is a travel time whose residual against Model-1's own travel-time field is reported. Solved heuristically with guided local search, the routes concentrate scarce ranger-hours on the corridors where risk and habitat coincide, traverse cells covering about $70$--$80\%$ of the highest-priority cells with five eight-hour patrols, beat risk-only, habitat-only, greedy, and random baselines, and are essentially unchanged under $15\%$ risk-map noise. A marginal-value test finds that a second patrol helps most in the west (Okaukuejo and Dolomite), with only modest differences between stations. The results should be read as a modelling prototype rather than a deployable plan; the next steps are to optimise traversed coverage directly, to validate the travel model against observed ranger movement, to add operational time constraints, and to introduce a randomisation layer, all of which fit the same formulation.
+
+\section*{Abbreviations}
+GIS: geographic information system; GLS: guided local search; GPS: global positioning system; IQR: interquartile range; MAE: mean absolute error; MTZ: Miller--Tucker--Zemlin; NDVI: normalised difference vegetation index; OP: orienteering problem; OSM: OpenStreetMap; PAWS: Protection Assistant for Wildlife Security; RMSE: root-mean-square error; SMART: Spatial Monitoring and Reporting Tool; TOP: team orienteering problem.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Conflicts of Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Ethics Statement}
+Ethics approval was not required because the study used only publicly available data and did not involve human participants, private identifiable data, or animal subjects.
+
+\section*{Data Availability Statement}
+All source code, input data files, and the scripts that produce every table and figure are provided in Supplementary File~1. The road, boundary, and waterhole layers are from OpenStreetMap and are available under the Open Database License; the curated analytical grid is derived from public remote-sensing and geographic sources described in the Methods.
+
+\section*{AI Use Statement}
+The authors used Anthropic's Claude and OpenAI's ChatGPT for software development, data processing, figure generation, literature look-up, and drafting. All AI-generated content and computational results were extensively reviewed, verified, and edited by the authors, who take full responsibility for the accuracy and integrity of the manuscript. Verification included re-running all analysis scripts to reproduce every reported number, auditing the arithmetic in each table, fixing several of the mistakes that AI had made, and cross-checking every reference against its DOI or source URL.
+
+\section*{Authors' Contributions}
+T.M. (first author) conceived and led the study and carried out the majority of the work, including the conceptualization, methodology, software implementation, formal analysis, visualization, and writing of the manuscript. R.S., I.K., and N.G. contributed to background research, data checking, and review of the manuscript. Authorship is not equal: the first author's contribution substantially exceeded that of the other authors. All authors read and approved the final manuscript.
+
+\section*{Acknowledgements}
+The authors thank the OpenStreetMap contributors for the geographic data used in this study.
+
+\input{references.tex}
+
+\section*{Supplementary Material}
+\sloppy
+\textbf{Supplementary File~1} (the \texttt{Supplementary Material} folder): all Python source code (\texttt{real\_model.py}, \texttt{osm\_routing.py}, \texttt{osm\_solver.py}, \texttt{osm\_viz.py}, \texttt{experiments.py}), the input data (grid, boundary, salt pan, roads, ranger bases, gates, waterholes), the machine-readable results (\texttt{experiments.json}), and a \texttt{README} with exact commands to regenerate every table and figure in this paper.
+
+\end{document}
