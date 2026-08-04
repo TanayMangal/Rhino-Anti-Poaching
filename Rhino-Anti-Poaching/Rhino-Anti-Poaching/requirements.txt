@@ -1,0 +1,5 @@
+numpy
+scipy
+matplotlib
+ortools==9.15.6755
+openpyxl

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Coverage-Oriented Patrol Routing for Rhino Anti-Poaching in Etosha National Park"
+message: "If you use this software or data, please cite the accompanying manuscript."
+type: software
+authors:
+  - given-names: Tanay
+    family-names: Mangal
+    orcid: "https://orcid.org/0009-0000-5542-0668"
+  - given-names: Ronit
+    family-names: Sharma
+    orcid: "https://orcid.org/0009-0008-8861-4256"
+  - given-names: Ishan
+    family-names: Kasam
+    orcid: "https://orcid.org/0009-0000-3436-5049"
+  - given-names: Neil
+    family-names: Gupta
+    orcid: "https://orcid.org/0009-0009-1386-2199"
+year: 2026
+license: MIT

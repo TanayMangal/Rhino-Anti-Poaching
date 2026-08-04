@@ -1,0 +1,56 @@
+name,latitude,longitude,type,region,seasonal_status,coord_confidence,notes
+Okaukuejo,-19.1787,15.9197,Floodlit Borehole,West,Permanent,High,At Okaukuejo camp; floodlit; black rhino and elephant nightly
+Wolfsnes,-19.1100,15.8500,Natural Spring,West,Seasonal (often dry),Medium,West of Okaukuejo; springbok; often dry in dry season
+Okondeka,-18.9750,15.8650,Natural Spring,West,Permanent,High,Pan edge; large lion pride resident; plains game in huge numbers
+Adamax,-18.9300,15.7800,Natural/Seasonal Pan,West,Seasonal,Medium,Adjacent to Adamax pan; seasonal; loop drive from Okondeka
+Natukanaoka,-19.0500,15.7000,Natural/Seasonal Pan,West-Central,Seasonal,Medium,West of Etosha Pan; seasonal pan waterhole
+Leeubron,-19.1200,15.6500,Natural Spring,West-Central,Mostly Dry,Medium,Formerly good for lions and zebra; mostly dry in recent years
+Gemsbokvlakte,-19.1680,15.6830,Borehole (solar pump),West-Central,Permanent,High,Artificial; solar pump; oryx and large zebra herds; good photography
+Olifantsbad,-19.1500,15.7500,Natural Spring,West-Central,Permanent,High,Natural; scenic Mopane veld; elephant herds; black rhino; zebra
+Aus,-19.1380,15.8050,Borehole,West-Central,Permanent,High,Between Gemsbokvlakte and Olifantsbad; lions; elephants; kudu
+Ondongab,-19.0800,15.9500,Borehole,West-Central,Permanent,Medium,Between Okaukuejo and Homob; often dry late dry season
+Ombika,-19.1900,15.9900,Borehole,West-Central,Permanent,Medium,South of main pan road; lions visit; general game; scenic pan views
+Nebrownii (Nebrowni),-19.1000,16.0500,Borehole,West-Central,Permanent,High,Close to Okaukuejo; very reliable; elephants and lions at sunrise
+Kapupuhedi,-19.0650,16.1500,Natural Spring,Central-West,Seasonal (often dry),Medium,White pan background; sometimes dry; bustard sightings
+Ozonjuitji m'Bari,-19.2300,16.1200,Borehole,West-Central,Permanent,High,Far west; roan antelope; near Fairy-tale Forest; spectacular game
+Sonderkop,-19.3000,15.7500,Borehole,Far West,Permanent,Medium,Western Etosha on route to Dolomite; "headless" in Afrikaans; rhino
+Gonob,-19.2000,15.5500,Natural Spring,Far West,Seasonal,Low,Unreachable from tourist road; near Okaukuejo west loop
+Renostervlei,-19.0500,15.5500,Borehole,Far West,Permanent,Medium,Western region near Dolomite; black rhino in daylight
+Dolomietpunt,-19.0600,15.4800,Borehole,Far West,Permanent,Medium,Near Dolomite Camp; mountain zebra and giraffe
+Homob,-19.0750,16.2200,Natural Spring,Central,Permanent,High,Pan edge; 43km west of Halali; lions and elephants; scenic basin
+Goas,-19.0670,16.3350,Natural Spring,Central,Permanent,High,Oasis spring; leopard hot spot; black-faced impala; large elephant herds
+Sueda,-18.9480,16.5150,Borehole,Central,Permanent,High,Pan edge; panoramic views; cheetah; water is salty; herds of zebra
+Salvadora,-18.9550,16.5500,Borehole,Central,Permanent,High,Pan edge; cheetah climbs the tree; less salty than Sueda; lions
+Charitsaub,-18.9650,16.5800,Natural Spring (artesian),Central,Seasonal,High,27km west of Halali; artesian spring; lions; sometimes dries up
+Rietfontein,-19.0300,16.6200,Natural Spring,Central,Permanent,High,Large surface area; lions; leopard; birds of prey; most species visit
+Halali (Moringa),-19.0300,16.4630,Floodlit Borehole,Central,Permanent,High,At Halali camp; koppie hide; floodlit; leopard and black rhino
+Leeubron East,-19.0700,16.3800,Natural Spring,Central,Mostly Dry,Medium,East of Homob; formerly good for lion; mostly dry now
+Nebrownii Pan (Ondongab East),-19.0100,16.4500,Borehole,Central,Permanent,Medium,Between Ondongab and Halali; general plains game
+Springbokfontein,-18.9200,16.8000,Natural Spring (contact),Central-East,Permanent,High,Contact spring pan edge; variety of animals; occasional white rhino
+Batia,-18.8700,16.8600,Borehole,Central-East,Permanent,Medium,Eastern section; general game; less visited
+Ngobib,-19.0900,16.7800,Natural Spring (water table),Central-East,Seasonal,High,Water table spring in hollow; leopard; cheetah on circular road
+Kalkheuwel,-18.8500,16.8000,Natural Spring,East,Permanent,High,20km SW of Namutoni; Mopane veld; best for photographers; elephant; lion
+Aroe,-18.8200,16.9600,Borehole,East,Seasonal (often dry),Medium,Between Tsumcor and Two Palms; often dry; giraffes when water present
+Helio,-18.9500,16.9900,Borehole,East,Seasonal,Medium,Eastern section; often dry; general game when active
+Tsumcor,-18.8200,16.9400,Borehole,East,Permanent,High,Between Andoni Plain and Namutoni; elephant photographers favourite; eland
+Groot Okevi (Great Okevi),-18.7700,16.9200,Natural Spring (water table),East,Permanent,High,Water level spring; 7km from Namutoni; lion; hyena; eland; kudu; giraffe
+Klein Okevi,-18.7900,16.9400,Natural Spring (water table),East,Permanent,High,Water table spring; south of Groot Okevi; afternoon waterhole; kudu
+Koinachas (Koinkas),-18.8400,16.9000,Natural Spring (artesian),East,Permanent,High,Artesian fountain; giraffe; elephant; black-faced impala; leopard
+Okerfontein,-18.8500,17.0200,Natural Spring (contact),East,Permanent,High,Pan edge contact spring; cheetah; lions; very productive; large area
+Namutoni,-18.8100,17.0000,Floodlit Borehole,East,Permanent,High,At Namutoni camp; floodlit; fort setting; black-faced impala; plains game
+Klein Namutoni,-18.8300,17.0200,Natural Spring (artesian),East,Permanent,High,Artesian spring 2km south of Namutoni; giraffe; elephant; dik-dik drive
+Chudop (Chudob),-18.8000,16.9800,Borehole,East,Permanent,High,Natural spring borehole near Namutoni; lion; rhino; giraffe; hyena
+Two Palms (Twee Palms),-18.8150,17.0350,Natural Spring,East,Permanent,High,Fischer's Pan edge; two makalani palms; leopard; sunset views
+Nuamses,-18.8600,17.0700,Borehole,East,Seasonal,Medium,Small impressive waterhole near pan edge; afternoon best
+Andoni,-18.6800,16.7900,Borehole,North-East,Permanent,Medium,Andoni Plains; elephant; eland; plains game; near King Nehale Gate
+Helio North,-18.7500,16.8500,Borehole,North-East,Seasonal,Low,Northern section; general plains game
+Fischer's Pan,-18.8200,17.0500,Natural/Seasonal Pan,East,Seasonal,High,Eastern pan; seasonal flamingos and waterbirds after rains
+Leeubron West,-19.1500,15.9000,Natural Spring,West,Mostly Dry,Low,Western Okaukuejo loop; formerly reliable; mostly dry
+Okahakana Pan,-18.9800,15.9300,Natural/Seasonal Pan,West,Seasonal,Medium,Near Adamax; seasonal pan; animals visit after rains
+Natco,-18.9500,15.9000,Borehole,West,Seasonal,Low,Near Okondeka loop; sometimes named on older maps
+Wolfsnes South,-19.1300,15.8200,Natural Spring,West,Seasonal (often dry),Low,Southern Wolfsnes area; access road varies; often dry
+Driedoring,-19.0200,16.2800,Borehole,Central,Seasonal,Low,Between Homob and Goas area; seldom referenced; general game
+Ombika South,-19.2300,16.0500,Borehole,West-Central,Permanent,Low,Southern of the two Ombika waterholes; lions; general game
+Halali Plains Seeps,-19.0500,16.5200,Natural Seep,Central,Seasonal,Medium,Between Salvadora and Halali pan lookout; seasonal seeps; general game
+Springbokfontein North,-18.8800,16.8300,Natural Spring,Central-East,Permanent,Medium,Northern contact spring; Andoni area; plains game
+King Nehale Waterhole,-18.5000,16.7500,Borehole,North,Permanent,Medium,Near King Nehale Gate; elephant and plains game; gate area waterhole
